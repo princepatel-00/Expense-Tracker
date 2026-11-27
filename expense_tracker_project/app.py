@@ -74,7 +74,13 @@ if page=="Dashboard":
         st.markdown("#### Spending by category")
         if len(e):
             breakdown=e.groupby("category").amount.sum().reset_index()
-            st.plotly_chart(px.pie(breakdown,names="category",values="amount",hole=.5),width="stretch")
+            fig = px.pie(
+                breakdown,
+                names="category",
+                values="amount",
+                hole=0.5
+            )
+            st.plotly_chart(fig, use_container_width=True)
         else:st.info("No expenses recorded this month yet.")
     with right:
         st.markdown("#### Income vs. spending (6 months)")
@@ -82,7 +88,30 @@ if page=="Dashboard":
         inc=query("SELECT substr(date,1,7) month,SUM(amount) income FROM incomes GROUP BY month")
         if len(hist) or len(inc):
             merged=pd.merge(hist,inc,on="month",how="outer").fillna(0).sort_values("month").tail(6)
-            st.plotly_chart(px.bar(merged,x="month",y=["income","spent"],barmode="group"),width="stretch")
+            # Convert columns into numeric values
+            merged["income"] = pd.to_numeric(merged["income"], errors="coerce").fillna(0)
+            merged["spent"] = pd.to_numeric(merged["spent"], errors="coerce").fillna(0)
+
+            # Convert month into string
+            merged["month"] = merged["month"].astype(str)
+
+            # Create chart
+            chart_data = merged.melt(
+                id_vars=["month"],
+                value_vars=["income", "spent"],
+                var_name="Type",
+                value_name="Amount"
+            )
+
+            fig = px.bar(
+               chart_data,
+               x="month",
+               y="Amount",
+               color="Type",
+               barmode="group"
+            )
+
+            st.plotly_chart(fig, use_container_width=True)
         else:st.caption("Add transactions to view the chart.")
     left,right=st.columns([5,7],gap="large")
     with left:
