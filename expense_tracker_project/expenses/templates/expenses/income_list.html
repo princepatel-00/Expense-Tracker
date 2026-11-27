@@ -1,0 +1,34 @@
+{% extends 'expenses/base.html' %}
+{% block title %}Income - Expense Tracker{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2 class="mb-0">Income</h2>
+    <a href="{% url 'income-add' %}" class="btn btn-brand"><i class="bi bi-plus-lg"></i> Add income</a>
+</div>
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Date</th><th>Source</th><th class="text-end">Amount</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+            {% for i in incomes %}
+                <tr>
+                    <td class="text-muted">{{ i.date|date:"M d, Y" }}</td>
+                    <td>{{ i.source }}{% if i.notes %}<div class="small text-muted">{{ i.notes|truncatechars:60 }}</div>{% endif %}</td>
+                    <td class="text-end amount in">+{{ i.amount|inr }}</td>
+                    <td class="text-end">
+                        <a href="{% url 'income-edit' i.pk %}" class="btn btn-sm btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i></a>
+                        <a href="{% url 'income-delete' i.pk %}" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4" class="text-center text-muted py-4">No income recorded yet.</td></tr>
+            {% endfor %}
+            </tbody>
+            {% if incomes %}
+            <tfoot><tr><th colspan="2" class="text-end">Total (all time)</th><th class="text-end amount">{{ total|inr }}</th><th></th></tr></tfoot>
+            {% endif %}
+        </table>
+    </div>
+</div>
+{% include 'expenses/_pagination.html' %}
+{% endblock %}

@@ -1,0 +1,42 @@
+:root {
+    --ink: #0f172a;
+    --ink-soft: #1e293b;
+    --brand: #10b981;
+    --brand-dark: #059669;
+    --expense: #f43f5e;
+    --bg: #f1f5f9;
+}
+
+body { background: var(--bg); font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+
+.navbar { background: var(--ink); }
+.navbar .nav-link { color: #cbd5e1; font-weight: 500; }
+.navbar .nav-link:hover, .navbar .nav-link.active { color: var(--brand); }
+.navbar-brand span { color: var(--brand); }
+
+.card { border: 0; border-radius: 14px; box-shadow: 0 2px 12px rgba(15, 23, 42, .07); }
+
+.btn-brand { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 500; }
+.btn-brand:hover { background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
+
+.page-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .75rem; margin-bottom: 1.25rem; }
+
+.stat { padding: 1.25rem 1.5rem; }
+.stat .label { color: #64748b; font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; }
+.stat .value { font-size: 1.9rem; font-weight: 700; color: var(--ink); }
+.stat .value.positive { color: var(--brand-dark); }
+.stat .value.negative { color: var(--expense); }
+
+.table thead th { color: #64748b; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; border-bottom-width: 1px; }
+.amount { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.amount.out { color: var(--expense); }
+.amount.in { color: var(--brand-dark); }
+
+.swatch { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: .45rem; vertical-align: middle; }
+.category-pill { display: inline-flex; align-items: center; font-size: .85rem; padding: .15rem .6rem; border-radius: 999px; background: #f1f5f9; color: var(--ink-soft); }
+
+.progress { height: 10px; border-radius: 999px; background: #e2e8f0; }
+.chart-box { position: relative; height: 280px; }
+
+.auth-wrap { max-width: 440px; margin: 3rem auto; }
+.form-control-color { width: 4rem; height: 2.6rem; padding: .25rem; }

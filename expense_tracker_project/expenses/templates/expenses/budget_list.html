@@ -1,0 +1,14 @@
+{% extends 'expenses/base.html' %}
+{% block title %}Budgets - Expense Tracker{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2 class="mb-0">Budgets</h2>
+        <div class="text-muted">Progress for {{ month_label }}</div>
+    </div>
+    <a href="{% url 'budget-add' %}" class="btn btn-brand"><i class="bi bi-plus-lg"></i> Add budget</a>
+</div>
+<div class="card"><div class="card-body">
+    {% include 'expenses/_budget_rows.html' with show_actions=True %}
+</div></div>
+{% endblock %}

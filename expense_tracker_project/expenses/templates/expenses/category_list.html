@@ -1,0 +1,29 @@
+{% extends 'expenses/base.html' %}
+{% block title %}Categories - Expense Tracker{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2 class="mb-0">Categories</h2>
+    <a href="{% url 'category-add' %}" class="btn btn-brand"><i class="bi bi-plus-lg"></i> Add category</a>
+</div>
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Name</th><th>Expenses</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+            {% for c in categories %}
+                <tr>
+                    <td><span class="swatch" style="background: {{ c.color }}"></span>{{ c.name }}</td>
+                    <td><span class="badge text-bg-secondary rounded-pill">{{ c.expense_count }}</span></td>
+                    <td class="text-end">
+                        <a href="{% url 'category-edit' c.pk %}" class="btn btn-sm btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i></a>
+                        <a href="{% url 'category-delete' c.pk %}" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="3" class="text-center text-muted py-4">No categories yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,128 @@
+{% extends 'expenses/base.html' %}
+{% block title %}Dashboard - Expense Tracker{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2 class="mb-0">Dashboard</h2>
+        <div class="text-muted">{{ month_label }}</div>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'income-add' %}" class="btn btn-outline-success"><i class="bi bi-plus-lg"></i> Income</a>
+        <a href="{% url 'expense-add' %}" class="btn btn-brand"><i class="bi bi-plus-lg"></i> Expense</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="card stat">
+        <div class="label">Spent this month</div>
+        <div class="value">{{ total_spent|inr }}</div>
+        {% if change_percent is not None %}
+        <div class="small {% if change_percent > 0 %}text-danger{% else %}text-success{% endif %}">
+            <i class="bi bi-arrow-{% if change_percent > 0 %}up{% else %}down{% endif %}-right"></i>
+            {{ change_percent }}% vs last month
+        </div>
+        {% endif %}
+    </div></div>
+    <div class="col-6 col-lg-3"><div class="card stat">
+        <div class="label">Income this month</div>
+        <div class="value">{{ total_income|inr }}</div>
+    </div></div>
+    <div class="col-6 col-lg-3"><div class="card stat">
+        <div class="label">Balance</div>
+        <div class="value {% if balance >= 0 %}positive{% else %}negative{% endif %}">{{ balance|inr }}</div>
+    </div></div>
+    <div class="col-6 col-lg-3"><div class="card stat">
+        <div class="label">Transactions</div>
+        <div class="value">{{ transaction_count }}</div>
+    </div></div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="card h-100"><div class="card-body">
+            <h5 class="card-title">Spending by category</h5>
+            {% if chart_data.pie.amounts %}
+            <div class="chart-box"><canvas id="pieChart"></canvas></div>
+            {% else %}
+            <p class="text-muted mb-0">No expenses recorded this month yet.</p>
+            {% endif %}
+        </div></div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card h-100"><div class="card-body">
+            <h5 class="card-title">Income vs. spending (6 months)</h5>
+            <div class="chart-box"><canvas id="barChart"></canvas></div>
+        </div></div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card h-100"><div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="card-title mb-0">Budgets</h5>
+                <a href="{% url 'budget-list' %}" class="small">Manage</a>
+            </div>
+            {% include 'expenses/_budget_rows.html' %}
+        </div></div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card h-100"><div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="card-title mb-0">Recent expenses</h5>
+                <a href="{% url 'expense-list' %}" class="small">View all</a>
+            </div>
+            {% if recent_expenses %}
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <tbody>
+                    {% for e in recent_expenses %}
+                        <tr>
+                            <td class="text-muted small">{{ e.date|date:"M d" }}</td>
+                            <td>{{ e.title }}</td>
+                            <td>
+                                {% if e.category %}<span class="category-pill"><span class="swatch" style="background: {{ e.category.color }}"></span>{{ e.category.name }}</span>{% endif %}
+                            </td>
+                            <td class="text-end amount out">-{{ e.amount|inr }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted mb-0">Nothing yet. <a href="{% url 'expense-add' %}">Add your first expense</a>.</p>
+            {% endif %}
+        </div></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ chart_data|json_script:"chart-data" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+    const data = JSON.parse(document.getElementById('chart-data').textContent);
+    const rupee = v => '₹' + Number(v).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+    const pieEl = document.getElementById('pieChart');
+    if (pieEl && data.pie.amounts.length) {
+        new Chart(pieEl, {
+            type: 'doughnut',
+            data: { labels: data.pie.labels, datasets: [{ data: data.pie.amounts, backgroundColor: data.pie.colors, borderWidth: 0 }] },
+            options: { maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { label: c => ' ' + c.label + ': ' + rupee(c.parsed) } } } }
+        });
+    }
+    new Chart(document.getElementById('barChart'), {
+        type: 'bar',
+        data: {
+            labels: data.months.map(m => m.label),
+            datasets: [
+                { label: 'Income', data: data.months.map(m => m.income), backgroundColor: '#10b981', borderRadius: 6 },
+                { label: 'Spent', data: data.months.map(m => m.spent), backgroundColor: '#f43f5e', borderRadius: 6 }
+            ]
+        },
+        options: { maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { callback: v => rupee(v) } } }, plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { label: c => ' ' + c.dataset.label + ': ' + rupee(c.parsed.y) } } } }
+    });
+})();
+</script>
+{% endblock %}

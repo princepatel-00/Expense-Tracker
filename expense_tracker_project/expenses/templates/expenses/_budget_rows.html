@@ -1,0 +1,27 @@
+{% for row in budgets %}
+<div class="mb-3">
+    <div class="d-flex justify-content-between align-items-baseline">
+        <div>
+            <span class="swatch" style="background: {{ row.budget.category.color }}"></span>
+            <strong>{{ row.budget.category.name }}</strong>
+        </div>
+        <div class="small text-muted">
+            {{ row.spent|inr }} of {{ row.budget.monthly_limit|inr }}
+            <span class="badge text-bg-{{ row.status }} ms-1">{{ row.percent }}%</span>
+            {% if show_actions %}
+            <a href="{% url 'budget-edit' row.budget.pk %}" class="btn btn-sm btn-outline-primary ms-2"><i class="bi bi-pencil"></i></a>
+            <a href="{% url 'budget-delete' row.budget.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="progress mt-1">
+        <div class="progress-bar bg-{{ row.status }}" role="progressbar" style="width: {{ row.bar }}%"
+             aria-valuenow="{{ row.bar }}" aria-valuemin="0" aria-valuemax="100"></div>
+    </div>
+    <div class="small mt-1 {% if row.over_by %}text-danger{% else %}text-muted{% endif %}">
+        {% if row.over_by %}Over budget by {{ row.over_by|inr }}{% else %}{{ row.remaining|inr }} left{% endif %}
+    </div>
+</div>
+{% empty %}
+<p class="text-muted mb-0">No budgets yet. <a href="{% url 'budget-add' %}">Set a monthly limit</a> for a category.</p>
+{% endfor %}
